@@ -1,0 +1,688 @@
+nav {
+  background-color: #4A90E2;
+  color: #FFFFFF; 
+  display: flex; justify-content: center; /* 水平置中 */
+  height: 76px;
+}
+nav button {
+  /* 透明，按鈕就不會畫出自己的背景色，能看見後方 nav 的藍色背景 */
+  background-color: transparent;
+  border: none;
+  color: #00408B;
+  padding: 0;
+  font-size: 24px;
+  width: 220px;
+  line-height: 28px;      /* 文字行高 */
+  font-family: 'Roboto', sans-serif; 
+  font-weight: 400;
+  text-align: center;
+  position: relative;
+}
+nav button.is-active {
+  color: #FFFFFF; /* 目前選取的分頁，文字顏色變白 */
+  font-weight: 500; 
+}
+nav button.is-active::after {  /* 使用 ::after 能獨立控制底線的長度與位置 */
+  content: '';
+  position: absolute;  /* 讓底線以設定 position: relative 的按鈕為定位基準 */
+  bottom: 0;  /* 貼齊按鈕底部 */
+  left: 30px; /* 底線位置 220-160=60 左右各30px */
+  width: 160px; /* 底線寬度 */
+  height: 5px; /* 底線高度 */
+  background-color: #00408B; 
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: #E1E1E1;
+}
+main {
+  max-width: 620px;        
+  margin: 24px auto;   /* 上方留白 24px（對應導覽列下方間距），左右自動置中 */
+}
+.add-task-button {
+  width: 100%;             /* 填滿 main 容器寬度 */
+  height: 65px;            
+  background-color: #ffffff;
+  border: 2px solid #c8c8c8;
+  border-radius: 5px;
+
+  /* 文字與對齊設定 */
+  color: #c8c8c8;          
+  font-size: 24px;
+  text-align: left;    /* 文字靠左對齊 */
+  padding-left: 31px;      /* 加號距離按鈕外緣 33px，扣掉 2px 邊框 */
+  font-family: 'Roboto', sans-serif; 
+  font-weight: 400; 
+  line-height: 28px;
+  display: flex; align-items: center;  /* 垂直置中 */
+  gap: 14px;  /*  + 號和Add Task之間的間距 */
+}
+
+.add-task-icon {   /* + 號的樣式 */
+  width: 20px;
+  height: 20px;
+  position: relative;
+}
+.add-task-icon::before {  /* + 號的橫線 */
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 2px;
+  top: 9px;  /* 20-2=18，18/2=9，高度的正中間 */
+  left: 0;
+  background-color: #c8c8c8;
+}
+.add-task-icon::after {  /* + 號的直線 */
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 20px;
+  top: 0;
+  left: 9px;  /* 20-2=18，18/2=9，寬度的正中間 */
+  background-color: #c8c8c8;
+}
+.todo-list {
+  list-style: none;  /* 移除 ul 預設的圓點 */
+  padding: 0;        /* 移除 ul 預設的內距 */
+  margin: 0;         /* 移除 ul 預設的外距 */
+  margin-top: 24px;  /* 與上方按鈕間距 */
+}
+.todo-item {    /* 控制整個待辦區卡片；高度由內容決定 */
+  background-color: #F2F2F2;
+  border-radius: 5px;
+  box-sizing: border-box;  /* 讓 padding 不會影響元素的寬高 */
+  padding: 24px 32px;  /* 上下 24px（沒有附加資訊時 24 + 28 + 24 = 76px）、左右 32px */
+  display: flex; align-items: flex-start;  /* 讓名稱區（label）與操作區（todo-actions）水平排列，並讓兩區上緣對齊 */
+  gap: 16px;  /* 名稱區與操作區保留距離 */
+}
+.todo-item + .todo-item {
+  margin-top: 8px; /* 清單內相鄰卡片的間距 */
+}
+.todo-content {
+  flex: 1; /* 使用操作按鈕以外的剩餘空間 */
+  min-width: 0; /* 允許長標題縮小與換行 */
+}
+.todo-item input[type="checkbox"],
+.todo-editor-completed {  /* 清單與新增表單的勾選框，共用外觀 */
+  width: 24px;
+  height: 24px;
+  margin:0; 
+  appearance: none;  /* 移除瀏覽器預設的 checkbox 樣式 */
+  background-color: #FFFFFF;  /* 背景色 */
+  border: none;  /* 移除邊框 */
+  border-radius: 2px;
+  cursor: pointer;  /* 滑鼠移到按鈕上時，游標變成手指 */
+  flex-shrink: 0;  /* 空間不足時，勾選框仍保持 24px 寬 */
+}
+.todo-item input[type="checkbox"]:checked,
+.todo-editor-completed:checked { /* 兩種勾選框勾選後，都顯示藍底白色勾號 */
+  background-color: #4A90E2;
+  background-image: url('./check.svg');  /* 勾選時顯示白色勾號 */
+  background-repeat: no-repeat; /* 勾號圖片只顯示一次 */
+  background-position: center; /* 勾號圖片置中 */
+  background-size: 24px 24px; /* 將 SVG 畫布顯示為 24 × 24px */
+}
+.todo-item input[type="checkbox"]:checked + .todo-title {  /* 勾選後標題文字變灰色並加上刪除線 */
+  color: #9B9B9B;
+  text-decoration: line-through; /* 加上刪除線 */
+}
+.todo-item label{   /* 控制勾選框與標題的排列 */
+  display: flex; align-items: flex-start; 
+  gap: 16px;  /* checkbox 與文字間距 */
+}
+.todo-actions {  /* 控制標記星號、編輯按鈕的排列 */
+  margin-left: auto;  /* 將操作區推到最右側 */
+  display: flex; align-items: flex-start;  /* 兩顆不同高度的按鈕頂端對齊 */
+  gap: 32px;  /* 兩個按鈕間距 */
+  flex-shrink: 0;  /* 操作圖示不被長標題擠窄 */
+}
+.todo-actions button {  /* 控制標記星號、編輯按鈕的樣式 */
+  background-color: transparent;
+  border: none; /* 移除按鈕邊框 */
+  padding: 0; /* 清除預設內距 */
+  cursor: pointer; /* 滑鼠移到按鈕上時，游標變成手指 */
+}
+.todo-title {  /* 控制待辦事項標題的樣式 */
+  font-family: 'Roboto', sans-serif; 
+  font-size: 24px;
+  font-weight: 500; 
+  line-height: 28px;
+  color: #000000;
+  min-width: 0; /* 避免長文字把按鈕推出卡片 */
+  overflow-wrap: anywhere; /* 連續英文與網址也能換行 */
+}
+.todo-star-button {  /* 控制標記星號按鈕 */
+  width: 24px;
+  height: 23px;
+  color: 	#000000; 
+}
+.todo-edit-button {  /* 控制編輯按鈕 */
+  width: 24px;
+  height: 24px;
+  color: #000000;
+}
+.todo-actions svg  {  /* 兩個 SVG 圖示共用設定 */
+  display: block;  /* SVG 預設是 inline，底下會多出一點空白，改成 block 才會剛好貼齊按鈕大小 */
+  fill: currentColor;  /* 官方 SVG 路徑使用按鈕的文字顏色填色 */
+}
+.todo-actions .todo-star-outline {
+  display: 	block;  /* 一般事項顯示空心星號 */
+}
+.todo-actions .todo-star-solid {
+  display: none;  /* 一般事項隱藏實心星號  */
+}
+.todo-actions .todo-edit-outline {  /* 控制鉛筆圖示的外框 */
+  display: block;  /* 一般狀態顯示 */
+  fill: none;  /* 筆身內部保持透明 */
+  stroke: currentColor;  /* 沿用按鈕的黑色畫線 */
+  stroke-width: 2.25;  /* 線寬 */
+  stroke-linejoin: round;  /* 	轉角呈圓角 */
+  stroke-linecap: round;  /* 線條端點呈圓頭 */
+}
+.todo-actions .todo-edit-solid {  /* 控制鉛筆圖示的實心 */
+  display: none;  /* 一般狀態隱藏，編輯中顯示 */
+}
+.todo-item.is-important {  /* 重要事項使用淡黃色背景 */
+  background-color: #FFF2DC;
+}
+.todo-item.is-important .todo-star-button {  /* 重要事項的星號按鈕使用金色 */
+  color: #F5A623;
+}
+.todo-item.is-important .todo-star-outline { /* 重要事項隱藏空心星號 */
+  display: none;
+}
+.todo-item.is-important .todo-star-solid {  /* 重要事項顯示實心星號 */
+  display: block;
+}
+.todo-details {  /* 控制待辦事項的附加資訊區 */
+  font-family: 'Roboto', sans-serif; 
+  display: flex; align-items: center;  /* 讓資訊水平排列，垂直置中 */
+  gap: 16px;  /* 日期組、附件、備註之間的距離。 */
+  font-size: 16px;
+  font-weight: 400; 
+  line-height: 19px;
+  color: #757575;
+  margin-left: 40px;  /* 資訊列對齊標題左緣 */
+  margin-top: 15px;  /* 資訊列與標題間距 */
+  min-height: 19px;  /* 只有附件或備註圖示（17px）時，仍保持日期文字的 19px 高，卡片才會是 102px */
+}
+.todo-date {  /* 控制日期區，包含日曆圖示與日期文字 */
+  display: inline-flex;  /* 元素本身可以和其他內容排在同一行 */
+  align-items: flex-start; /* 讓日曆圖示與日期文字上緣對齊 */
+  gap: 8px;  /* 日曆圖示與日期文字間距 */
+}
+/* 卡片與表單裡的日曆、檔案、對話圖示共用設定 */
+.todo-calendar-icon,
+.todo-file-icon,
+.todo-comment-icon,
+.todo-editor-calendar-icon,
+.todo-editor-file-icon,
+.todo-editor-comment-icon {
+  display: block;  /* SVG 預設是 inline，底下會多出一點空白，改成 block 才會剛好貼齊 */
+  flex-shrink: 0;  /* 保持圖示尺寸 */
+  fill: currentColor;  /* 沿用所在文字的顏色：卡片是灰色、表單標題是黑色 */
+}
+.todo-count {  /* 待辦事項數量 */
+  font-family: 'Roboto', sans-serif; 
+  font-size: 24px;
+  font-weight: 400; 
+  font-style: italic;
+  line-height: 28px;
+  color: #c8c8c8;
+  margin: 8px 0 0 33px;  /* 上、右、下、左 236 − 203 = 33px */
+}
+/* 新增／編輯表單的外層容器 */
+.todo-editor {
+  width: 100%;                         /* 填滿現有內容區 */
+  background-color: #F2F2F2;            
+  border-radius: 5px;                   /* 表單四角圓角 */
+  box-shadow: 0 4px 4px 0 #C8C8C8;      /* 設計稿的下方陰影 */
+}
+
+/* 表單頂部的標題區 */
+.todo-editor-header {
+  display: flex;                        /* 讓勾選框與標題輸入框水平排列 */
+  align-items: flex-start;              /* 兩個欄位的上緣對齊 */
+  padding: 24px 32px 0;                 /* 上方 24px、(表單左邊緣到勾選框)左右 32px、下方 0 */
+  gap: 16px;                           /* 勾選框與標題輸入框之間 */
+  height: 76px;                         /* 標題區高度 */
+  box-sizing: border-box;               /* 高度包含下方邊框 */
+  border-bottom: 2px solid #C8C8C8;      /* 分隔線 */
+  border-radius: 5px 5px 0 0;            /* 只有上方兩角呈圓角 */
+}
+
+/* 表單中的編輯按鈕使用藍色 */
+.todo-editor-icons .todo-edit-button {
+  color: #4A90E2;
+}
+
+/* 隱藏空心鉛筆 */
+.todo-editor-icons .todo-edit-outline {
+  display: none;
+}
+
+/* 顯示實心鉛筆，沿用按鈕的藍色 */
+.todo-editor-icons .todo-edit-solid {
+  display: block;
+}
+
+/* 表單標題輸入欄 */
+.todo-editor-title {
+  flex: 1;                       /* 標題輸入框使用扣除勾選框後的剩餘空間 */
+  min-width: 0;                   /* 窄螢幕時允許縮小 */
+  box-sizing: border-box;
+  padding: 0;                     /* 清除預設內距 */
+  border: none;                   /* 移除輸入框預設邊框 */
+  background-color: transparent;  /* 透出標題區的底色 */
+  font-family: 'Roboto', sans-serif;
+  font-size: 24px;
+  font-weight: 500;                
+  line-height: 28px;
+  color: #000000;
+}
+
+/* 標題提示文字 */
+.todo-editor-title::placeholder {
+  color: #000000;
+  opacity: 1;                     /* 避免瀏覽器將提示文字淡化 */
+}
+
+/* 截止時間、附件與備註的內容區 */
+.todo-editor-body {
+  padding-top: 24px;  /* 與上方標題區保持 24px 距離 */
+  padding-left: 72px; /* 內容圖示的左側起點 */
+  padding-bottom: 24px; /* 備註框與底部按鈕區之間的距離 */
+}
+
+/* 清除 Deadline 欄位群組的預設外觀 */
+fieldset.todo-editor-field {
+  margin: 0 0 22px;  /* 清除預設外距；下方 22px 是年月日到 File 的距離 */
+  padding: 0;     /* 清除預設內距 */
+  border: none;   /* 移除外框 */
+  min-width: 0;   /* 窄螢幕時允許群組縮小 */
+}
+
+/* Deadline 的日曆與文字水平排列 */
+.todo-editor-field legend {
+  padding: 0;              /* 清除預設留白 */
+  display: flex;
+  align-items: flex-start; /* 從上緣開始排列 */
+  gap: 9px;                /* 日曆與文字的距離 */
+}
+
+/* 表單日曆圖示的垂直位置 */
+.todo-editor-calendar-icon {
+  margin-top: 2.6px;   /* y:200.6 − y:198＝2.6px */
+}
+
+/* 三個欄位標題共用字體設定 */
+.todo-editor-field legend,     /*選取欄位群組裡的 legend (Deadline) */
+.todo-editor-field > label {   /* 選取欄位群組的直接子層 label (File 和 Comment) */
+  font-family: 'Roboto', sans-serif; 
+  font-size: 20px;                  
+  font-weight: 500;                 
+  line-height: 24px;                
+  color: #000000;                  
+}
+
+/* File、Comment 標題各自占一行 */
+.todo-editor-field > label {
+  display: block; /* 讓後面的檔案選擇器、備註框排到下一行 */
+}
+
+/* 待辦事項的截止日期與時間輸入區 */
+.todo-deadline-inputs {
+  margin-top: 8px; /* 與 Deadline 標題的距離 */
+  margin-left: 23px; /* 日期欄位相對於日曆起點向右移 x:297 − x:274＝23px */
+  display: flex;  /* 日期與時間水平排列 */
+  gap: 8px;       /* 兩個欄位之間的距離 */
+}
+
+/* 外層容器保留日期與時間欄位的尺寸 */
+.todo-deadline-control {
+  position: relative; /* 讓提示文字以這個容器作為定位基準 */
+  width: 162px;
+  height: 35px;
+  min-width: 0;           /* 空間不足時允許縮小 */
+}
+
+/*日期與時間輸入框填滿外層區塊，保留原本的字體、背景與內距設定 */
+.todo-deadline-control > input {
+  box-sizing: border-box; /* 寬高包含內距與邊框 */
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 8px 16px;          /* 上下 8px、左右 16px */
+  border: none;              /* 移除預設邊框 */
+  border-radius: 2px;         
+  background-color: #FFFFFF; 
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;           
+  font-weight: 400;          
+  line-height: 19px;         
+}
+
+/* 日期、時間欄位的自訂提示文字 */
+.todo-deadline-hint {
+  position: absolute; /* 疊放在輸入框內，不占用排列空間 */
+  left: 16px;         /* 距離欄位左側 16px */
+  top: 8px;           /* 距離欄位上方 8px */
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  color: #C8C8C8;     
+  pointer-events: none; /* 點擊文字時，操作會落到下方輸入框 */
+}
+
+/* Comment 備註輸入框 */
+.todo-editor-field > textarea {
+  display: block;  /* 以區塊方式排列，避免行內元素的基線留白 */
+  margin-top: 8px;          /* 與 Comment 標題的距離 */
+  margin-left: 25px; /* 299-274=25 */
+  box-sizing: border-box;  /* 寬高包含內距 */
+  width: 445px;
+  max-width: 100%;         /* 窄螢幕時不超出容器 */
+  height: 120px;
+  padding: 8px 16px;       /* 上下 8px、左右 16px */
+  border: none;
+  border-radius: 2px;
+  background-color: #FFFFFF;
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+/* 提示文字使用設計稿的灰色 */
+.todo-editor-field > textarea::placeholder {
+  color: #C8C8C8;
+  opacity: 1; /* 避免瀏覽器額外淡化顏色 */
+}
+
+/* 上傳按鈕的外觀與位置 */
+.todo-file-upload {
+  position: relative;       /* 作為內部 input 的定位基準 */
+  width: 32px;
+  height: 32px;
+  margin-top: 3px;          /* 8 + 3 = 11px，沒有檔案時位置和原本一樣 */
+  margin-left: 0;           /* 左距改由外層 .todo-file-row 負責 */
+  background-color: #C8C8C8;
+  border-radius: 2px;
+}
+
+.todo-file-upload svg {
+  display: block; /* 移除 SVG 下方的基線留白 */
+}
+
+/* 真正的選檔欄位，透明覆蓋整個按鈕 */
+.todo-file-upload > input {
+  position: absolute;
+  inset: 0;       /* 貼齊容器四邊 */
+  width: 100%;    /* 填滿容器，也就是 32 × 32px */
+  height: 100%;
+  margin: 0;      /* 移除預設外距 */
+  opacity: 0;     /* 透明，但可以點擊 */
+  cursor: pointer; /* 滑鼠移上去時顯示手指 */
+}
+
+/* 用鍵盤選到上傳按鈕時，顯示外框；用滑鼠點擊不顯示（:focus-visible 只在鍵盤操作時成立） */
+.todo-file-upload:has(:focus-visible) {
+  outline: 2px solid #4A90E2;
+  outline-offset: 2px;
+}
+
+/* 上傳按鈕下方，與 Comment 標題保持 27px 距離 */
+.todo-file-field {
+  margin-bottom: 27px;
+}
+
+/* File 圖示與文字水平排列 */
+.todo-file-field > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px; /* 圖示與 File 文字的距離 */
+}
+
+/* 表單文件圖示的垂直位置 */
+.todo-editor-file-icon {
+  margin-top: 3px;     /* y:290 − y:287＝3px */
+}
+
+/* 底部兩顆按鈕水平排列 */
+.todo-editor-actions {
+  display: flex;
+}
+
+/* 兩顆按鈕平均分配表單寬度 */
+.todo-editor-actions > button {
+  display: flex;            /* 圖示與文字水平排列 */
+  align-items: center;      /* 垂直置中 */
+  justify-content: center;  /* 整組水平置中 */
+  gap: 14px;               /* Cancel 圖示與文字間距 */
+  flex: 1;               /* 桌面表單寬 620px，每顆占 310px */
+  min-width: 0;          /* 窄螢幕時允許縮小 */
+  height: 60px;
+  box-sizing: border-box;
+  padding: 0;    /* 清除預設內距 */
+  border: none;  /* 移除預設邊框 */
+  font-family: 'Roboto', sans-serif;
+  font-size: 24px;
+  font-weight: 400; 
+  line-height: 28px;
+  cursor: pointer; /* 滑鼠移上去時顯示手指 */
+}
+
+/* Cancel：白底、紅字 */
+.todo-editor-cancel {
+  background-color: #FFFFFF;
+  color: #D0021B;
+  border-radius: 0 0 0 5px; /* 只有左下角呈現圓角 */
+}
+
+/* Add Task：藍底、白字 */
+.todo-editor-actions > .todo-editor-submit {
+  background-color: #4A90E2;
+  color: #FFFFFF;
+  border-radius: 0 0 5px 0; /* 只有右下角呈現圓角 */
+  gap: 16px; /* Add Task 圖示與文字間距；此選擇器優先於共用按鈕設定 */
+}
+
+/* Comment 圖示與文字水平排列 */
+.todo-comment-field > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 6.4px; /* 圖示與文字的距離 */
+}
+
+/* 表單對話圖示的垂直位置 */
+.todo-editor-comment-icon {
+  margin-top: 5px;     /* 386 − 381＝5px */
+}
+
+/* 共用圖示的定義區：本身不顯示、不占空間，只提供 <use> 引用 */
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* 功能需要的隱藏狀態：避免 display:flex 或 SVG 樣式蓋掉 hidden */
+[hidden] {
+  display: none !important; /* 表單、提示與沒有內容的圖示確實收起 */
+}
+
+/* 日期或時間空白、尚未操作時，隱藏原生文字，保留原生輸入功能 */
+.todo-deadline-control.is-showing-hint > input {
+  color: transparent; /* 自訂提示會顯示在上層，避免原生提示重疊 */
+}
+
+/* Chrome、Edge 與 Safari 的原生日期文字區 */
+.todo-deadline-control.is-showing-hint > input::-webkit-datetime-edit {
+  opacity: 0; /* 保留輸入框本身，只隱藏空白時的原生文字 */
+}
+
+/* 原生選擇器圖示平常透明，操作時恢復；仍可點擊原位置開啟選擇器 */
+.todo-deadline-control.is-showing-hint > input::-webkit-calendar-picker-indicator {
+  opacity: 0; /* 空白靜止狀態符合設計稿的純文字提示 */
+}
+
+/* 表單中的星號跟隨草稿狀態，不修改尚未送出的待辦 */
+.todo-editor.is-important .todo-star-button {
+  color: #F5A623; /* 重要狀態沿用設計稿的金色 */
+}
+.todo-editor.is-important .todo-star-outline {
+  display: none; /* 重要時隱藏空心星星 */
+}
+.todo-editor.is-important .todo-star-solid {
+  display: block; /* 重要時顯示實心星星 */
+}
+
+/* 已完成事項維持一般背景，文字刪除線沿用原本的 checkbox 規則 */
+.todo-item.is-completed {
+  background-color: #F2F2F2; /* 已完成卡片不使用重要事項的淡黃色 */
+}
+
+/* 操作提示與空狀態是功能回饋，並非原稿新增的待辦卡片 */
+.todo-storage-message, .todo-empty {
+  font: 16px/24px 'Roboto', sans-serif; /* 使用容易閱讀的提示文字 */
+  overflow-wrap: anywhere; /* 過長訊息也不會超出容器 */
+}
+.todo-storage-message {
+  color: #A40017; /* 儲存失敗使用較深的紅色 */
+}
+.todo-empty {
+  color: #555555; /* 空狀態維持可閱讀的灰色 */
+  padding: 24px; /* 空清單提示四周保留留白 */
+}
+/* 「僅記錄檔名」說明：畫面上不顯示，只提供讀屏軟體閱讀 */
+.todo-file-note {
+  position: absolute; /* 不占用表單排版 */
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%); /* 視覺上完全隱藏 */
+}
+
+/* Cancel hover */
+.todo-editor-cancel:hover {
+  background-color: #FDFDFD;
+}
+
+/* Add Task／Save hover：較深的藍色；選擇器要和原本藍底那條一樣強才蓋得過 */
+.todo-editor-actions > .todo-editor-submit:hover {
+  background-color: #3982D7;
+}
+
+/* 上傳按鈕 hover：灰色變藍色 */
+.todo-file-upload:hover {
+  background-color: #4A90E2;
+}
+
+/* 日期、時間、備註欄位被點選時：藍色外框加藍色光暈 */
+.todo-deadline-control > input:focus,
+.todo-editor-field > textarea:focus {
+  outline: none;                 /* 移除瀏覽器預設外框，改用設計稿的樣式 */
+  border: 1px solid #4A90E2;     /* 1px 藍框 */
+  box-shadow: 0 0 4px #4A90E2;   /* 藍色光暈 */
+  padding: 7px 15px;             /* 多了 1px 邊框，內距各減 1px，文字才不會移動 */
+}
+
+/* 表單標為重要時，標題區使用淡黃色 */
+.todo-editor.is-important .todo-editor-header {
+  background-color: #FFF2DC;
+}
+
+/* 檔案資訊與上傳按鈕的那一列 */
+.todo-file-row {
+  display: flex;           /* 左右排列 */
+  align-items: flex-start;
+  margin-top: 8px;         /* 檔名離 File 標題 8px（y:888 − y:880） */
+  margin-left: 25px;       /* x:299 − x:274 */
+}
+
+/* 左側檔案資訊，固定寬度讓按鈕落在 x:461 */
+.todo-file-info {
+  width: 162px;            /* x:461 − x:299 */
+  font: 16px/19px 'Roboto', sans-serif;
+  overflow-wrap: anywhere; /* 長檔名可以換行 */
+}
+.todo-file-info p {
+  margin: 0;               /* 清除段落預設外距 */
+}
+.todo-file-name {
+  color: #000000;
+}
+.todo-file-time {
+  color: #757575;
+}
+
+/* 刪除按鈕：平常黑色，滑鼠移上去變成設計稿的紅色 */
+.todo-delete-button {
+  width: 21px;
+  height: 24px;
+  color: #000000;
+}
+.todo-delete-button:hover {
+  color: #D0021B;
+}
+
+/* 有附加資訊列時，底部留白改為 16px：24 + 28 + 15 + 19 + 16 = 102px */
+.todo-item:has(.todo-details:not([hidden])) {
+  padding-bottom: 16px;
+}
+
+/* 滑鼠移到卡片上：加上陰影 */
+.todo-item:hover {
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 編輯中的表單放在清單裡，與卡片之間保持 8px */
+.todo-editor-slot + .todo-item,
+.todo-item + .todo-editor-slot {
+  margin-top: 8px;
+}
+
+/* 螢幕寬度不超過 660px 時，調整導覽列以適應較窄畫面 */
+@media (max-width: 660px){ /*三顆按鈕各寬 220px，合計 660px，小於這個寬度就需要調整 */
+  nav button {
+    width: 33.333%;  /* 三顆按鈕平均分配導覽列寬度 */
+    font-size: 16px;  /* 窄螢幕使用較小字級 */
+    line-height: 20px; /* 配合字級調整行高 */
+  }
+  nav button.is-active::after {
+    left: 16px; /* 底線距離按鈕左側 16px */
+    width: calc(100% - 32px); /* 100%= 125px，125−32= 93px */
+  }
+  .todo-container {
+    width: calc(100% - 32px); /* 手機版內容區左右各留 16px */
+  }
+  .todo-item {  /* 待辦事項項目 */
+    gap: 12px;            /* 內容區與操作區保持距離 */
+  }
+  .todo-item:has(.todo-details:not([hidden])) {
+    padding-bottom: 24px; /* 手機版有附加資訊時，仍維持下方 24px 留白 */
+  }
+  .todo-editor-header {
+    padding-left: 16px; /* 手機標題區縮小左右內距，並非桌面稿的量測值 */
+    padding-right: 16px; /* 保留按鈕可以操作的空間 */
+    gap: 12px; /* 窄螢幕適度縮小欄位間距 */
+  }
+  .todo-editor-icons {
+    gap: 16px; /* 表單右側兩顆圖示避免擠壓標題 */
+  }
+  .todo-editor-body {
+    padding-left: 24px; /* 手機表單內容的響應式調整 */
+    padding-right: 24px; /* 預留右側安全距離 */
+  }
+  .todo-deadline-inputs {
+    flex-wrap: wrap; /* 日期與時間放不下時換行，保留原生欄位的輸入空間 */
+  }
+  .todo-comment-field > textarea {
+    max-width: calc(100% - 25px); /* 扣除備註框左移的距離，避免超出右側 */
+  }
+}
